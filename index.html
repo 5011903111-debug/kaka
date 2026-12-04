@@ -1,0 +1,165 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Scanner;
+
+public class Main {
+
+    static class Question {
+        String prompt;
+        String[] options;
+        int correctAnswerIndex;
+        String funFact;
+
+        public Question(String prompt, String[] options, int correctAnswerIndex, String funFact) {
+            this.prompt = prompt;
+            this.options = options;
+            this.correctAnswerIndex = correctAnswerIndex;
+            this.funFact = funFact;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        boolean playAgain = true;
+
+        System.out.println("=================================================");
+        System.out.println("          WELCOME TO SMART ADVENTURE!            ");
+        System.out.println("=================================================");
+
+        while (playAgain) {
+            System.out.println("\nChoose an Educational Category:");
+            System.out.println("1. Quick Mathematics");
+            System.out.println("2. Science & Nature");
+            System.out.println("3. World Geography");
+            System.out.println("4. Exit");
+            System.out.print("Enter your choice (1-4): ");
+
+            int category = 0;
+            try {
+                category = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input! Please enter a number between 1 and 4.");
+                continue;
+            }
+
+            if (category == 4) {
+                System.out.println("\nThank you for playing and learning! Goodbye.");
+                break;
+            }
+
+            if (category < 1 || category > 3) {
+                System.out.println("Option not available. Please try again.");
+                continue;
+            }
+
+            List<Question> questionList = loadQuestions(category);
+            Collections.shuffle(questionList);
+            startGame(scanner, questionList);
+
+            System.out.print("\nWould you like to play another category? (y/n): ");
+            String replay = scanner.nextLine().trim().toLowerCase();
+            if (!replay.equals("y")) {
+                playAgain = false;
+                System.out.println("\nThank you for playing! Keep learning.");
+            }
+        }
+
+        scanner.close();
+    }
+
+    private static void startGame(Scanner scanner, List<Question> questionList) {
+        int score = 0;
+        int lives = 3;
+        int streak = 0;
+        int totalCorrect = 0;
+        char[] optionLetters = {'A', 'B', 'C', 'D'};
+
+        System.out.println("\n--- GAME STARTED (Lives: 3) ---");
+
+        for (int i = 0; i < questionList.size(); i++) {
+            if (lives <= 0) {
+                System.out.println("\n[GAME OVER] You have run out of lives!");
+                break;
+            }
+
+            Question currentQuestion = questionList.get(i);
+            System.out.println("\nQuestion " + (i + 1) + "/" + questionList.size() + " | Lives: " + lives + " | Score: " + score);
+            System.out.println("Prompt: " + currentQuestion.prompt);
+
+            for (int j = 0; j < currentQuestion.options.length; j++) {
+                System.out.println("  " + optionLetters[j] + ". " + currentQuestion.options[j]);
+            }
+
+            int userAnswerIndex = -1;
+            while (userAnswerIndex == -1) {
+                System.out.print("Your answer (A/B/C/D): ");
+                String input = scanner.nextLine().trim().toUpperCase();
+                if (input.length() == 1 && input.charAt(0) >= 'A' && input.charAt(0) <= 'D') {
+                    userAnswerIndex = input.charAt(0) - 'A';
+                } else {
+                    System.out.println("Please enter only A, B, C, or D!");
+                }
+            }
+
+            if (userAnswerIndex == currentQuestion.correctAnswerIndex) {
+                streak++;
+                totalCorrect++;
+                int earnedPoints = 100 + (streak > 1 ? (streak - 1) * 25 : 0);
+                score += earnedPoints;
+                System.out.println("CORRECT! +" + earnedPoints + " points" + (streak > 1 ? " (Combo x" + streak + "!)" : ""));
+            } else {
+                lives--;
+                streak = 0;
+                char correctLetter = optionLetters[currentQuestion.correctAnswerIndex];
+                String correctText = currentQuestion.options[currentQuestion.correctAnswerIndex];
+                System.out.println("WRONG! The correct answer is: " + correctLetter + ". " + correctText);
+            }
+
+            System.out.println("Did You Know? " + currentQuestion.funFact);
+        }
+
+        displayFinalResults(score, totalCorrect, questionList.size());
+    }
+
+    private static void displayFinalResults(int score, int correct, int totalQuestions) {
+        double accuracy = ((double) correct / totalQuestions) * 100;
+        String rankTitle;
+
+        if (accuracy == 100) {
+            rankTitle = "Grandmaster Genius";
+        } else if (accuracy >= 60) {
+            rankTitle = "Smart Explorer";
+        } else {
+            rankTitle = "Eager Beginner";
+        }
+
+        System.out.println("\n=================================================");
+        System.out.println("                  FINAL RESULTS                  ");
+        System.out.println("=================================================");
+        System.out.println("Total Score     : " + score);
+        System.out.println("Correct Answers : " + correct + " out of " + totalQuestions + String.format(" (%.0f%%)", accuracy));
+        System.out.println("Rank Achieved   : " + rankTitle);
+        System.out.println("=================================================");
+    }
+
+    private static List<Question> loadQuestions(int category) {
+        List<Question> questions = new ArrayList<>();
+
+        if (category == 1) {
+            questions.add(new Question("What is the result of 15 x 4 + 12?", new String[]{"62", "72", "82", "90"}, 1, "Multiplication is always performed before addition (PEMDAS/BODMAS)."));
+            questions.add(new Question("Triangle base = 10 cm, height = 8 cm. What is its area?", new String[]{"80 cm2", "40 cm2", "36 cm2", "18 cm2"}, 1, "Area of a triangle is 1/2 x base x height = 40 cm2."));
+            questions.add(new Question("What is the smallest prime number?", new String[]{"0", "1", "2", "3"}, 2, "2 is the only even prime number."));
+        } else if (category == 2) {
+            questions.add(new Question("Which planet is closest to the Sun?", new String[]{"Venus", "Earth", "Mercury", "Mars"}, 2, "Mercury completes one revolution around the Sun in just 88 Earth days."));
+            questions.add(new Question("Which gas makes up most of Earth's atmosphere?", new String[]{"Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"}, 2, "Earth's atmosphere is composed of about 78% Nitrogen."));
+            questions.add(new Question("Process where plants make food using sunlight:", new String[]{"Respiration", "Photosynthesis", "Adaptation", "Metamorphosis"}, 1, "Photosynthesis converts water and CO2 into glucose and oxygen."));
+        } else if (category == 3) {
+            questions.add(new Question("Which strait separates Java and Sumatra?", new String[]{"Bali Strait", "Sunda Strait", "Malacca Strait", "Makassar Strait"}, 1, "Sunda Strait connects the Java Sea to the Indian Ocean."));
+            questions.add(new Question("What is the largest volcanic lake in the world?", new String[]{"Lake Singkarak", "Lake Maninjau", "Lake Toba", "Lake Sentani"}, 2, "Lake Toba in North Sumatra was formed by a supervolcanic eruption."));
+            questions.add(new Question("What is the longest river in the world?", new String[]{"Amazon River", "Yangtze River", "Nile River", "Mississippi River"}, 2, "The Nile River stretches approximately 6,650 kilometers."));
+        }
+
+        return questions;
+    }
+}
